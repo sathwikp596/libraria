@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Libraria — a polished, interactive book discovery platform for fiction and non-fiction.">
+<title>Libraria — Discover Your Next Great Book</title>
+<style>
+:root{
+  --bg:#f7f4ee;--surface:#fffdf9;--surface-2:#f0ece4;--text:#25231f;--muted:#777269;
+  --line:#ded8ce;--accent:#7657d9;--accent-2:#5c43b7;--accent-soft:#ebe5ff;
+  --gold:#d59b3d;--danger:#d9534f;--shadow:0 18px 55px rgba(43,35,25,.10);
+  --radius:22px;--radius-sm:14px;--header:76px;
+}
+[data-theme="dark"]{
+  --bg:#111116;--surface:#19191f;--surface-2:#24242c;--text:#f4f1ea;--muted:#aaa5b0;
+  --line:#34343d;--accent:#9b83f5;--accent-2:#b09bff;--accent-soft:#30294b;
+  --gold:#e0ac55;--shadow:0 20px 60px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.55;transition:background .3s,color .3s}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--accent);color:white}
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:#aaa3b4;border-radius:20px}
+.container{width:min(1240px,92%);margin:auto}
+.header{height:var(--header);position:sticky;top:0;z-index:100;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.nav{height:100%;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:-.05em;font-size:1.35rem}
+.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#c084fc);display:grid;place-items:center;color:#fff;box-shadow:0 8px 25px rgba(118,87,217,.28)}
+.nav-links{display:flex;gap:28px;color:var(--muted);font-weight:650;font-size:.94rem}
+.nav-links a:hover{color:var(--text)}
+.nav-actions{display:flex;align-items:center;gap:9px}
+.icon-btn,.menu-btn{border:1px solid var(--line);background:var(--surface);color:var(--text);width:42px;height:42px;border-radius:13px;display:grid;place-items:center;transition:.2s}
+.icon-btn:hover,.menu-btn:hover{transform:translateY(-2px);border-color:var(--accent);color:var(--accent)}
+.menu-btn{display:none}
+.hero{padding:82px 0 58px;position:relative;overflow:hidden}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;filter:blur(2px);z-index:-1}
+.hero:before{width:420px;height:420px;background:radial-gradient(circle,var(--accent-soft),transparent 68%);right:-120px;top:-100px}
+.hero:after{width:300px;height:300px;background:radial-gradient(circle,#f5d7b8aa,transparent 70%);left:-140px;bottom:-150px}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;padding:7px 12px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-size:.78rem;font-weight:850;letter-spacing:.08em;text-transform:uppercase}
+.hero h1{font-family:Georgia,serif;font-size:clamp(3rem,7vw,6.5rem);line-height:.92;letter-spacing:-.065em;max-width:900px;margin:22px 0}
+.hero h1 span{color:var(--accent)}
+.hero p{font-size:1.12rem;color:var(--muted);max-width:680px;margin:0 0 28px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.primary,.secondary{border:0;border-radius:14px;padding:13px 19px;font-weight:800;transition:.2s}
+.primary{background:var(--text);color:var(--bg)}
+.primary:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.secondary{background:var(--surface);color:var(--text);border:1px solid var(--line)}
+.secondary:hover{border-color:var(--accent);color:var(--accent)}
+.stats{display:flex;gap:28px;margin-top:40px;flex-wrap:wrap}
+.stat strong{display:block;font-size:1.5rem}.stat span{color:var(--muted);font-size:.85rem}
+.discover{padding:20px 0 80px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:22px;box-shadow:var(--shadow)}
+.toolbar{display:grid;grid-template-columns:1.5fr auto auto auto;gap:10px;align-items:center}
+.search-wrap{position:relative}.search-wrap span{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search{width:100%;padding:14px 15px 14px 45px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);color:var(--text);outline:none}
+.search:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+select{padding:14px 38px 14px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);color:var(--text);outline:none}
+.toggle-row{display:flex;gap:8px;padding:4px;background:var(--surface-2);border-radius:14px;margin-bottom:18px}
+.toggle-row button{border:0;background:transparent;color:var(--muted);padding:11px 18px;border-radius:10px;font-weight:800}
+.toggle-row button.active{background:var(--surface);color:var(--text);box-shadow:0 3px 10px rgba(0,0,0,.07)}
+.filter-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.filter-label{font-size:.82rem;font-weight:850;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-right:4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:99px;padding:8px 13px;font-size:.83rem;font-weight:750;transition:.18s}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.filter-tools{margin-top:18px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.result-count{color:var(--muted);font-size:.9rem}.result-count b{color:var(--text)}
+.clear{border:0;background:transparent;color:var(--accent);font-weight:800;padding:8px}
+.clear:hover{text-decoration:underline}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:48px 0 22px}
+.section-head h2{font-family:Georgia,serif;font-size:2.2rem;letter-spacing:-.04em;margin:0}.section-head p{margin:5px 0 0;color:var(--muted)}
+.book-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.book-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;position:relative;transition:transform .25s,box-shadow .25s,border-color .25s;animation:rise .45s both}
+.book-card:hover{transform:translateY(-7px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.cover{height:265px;margin:0;padding:22px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;position:relative;overflow:hidden}
+.cover:before{content:"";position:absolute;width:160px;height:160px;border:1px solid #ffffff38;border-radius:50%;right:-65px;top:-45px}
+.cover:after{content:"";position:absolute;width:100px;height:100px;border:1px solid #ffffff22;transform:rotate(28deg);left:-35px;bottom:-25px}
+.cover-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}.cover-fallback{position:relative;z-index:0;display:flex;flex-direction:column;justify-content:space-between;height:100%}.cover-img + .cover-fallback{display:none}.modal-cover .cover-img{object-fit:cover}.modal-cover .cover-fallback{padding:22px}
+.cover .mini{font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;font-weight:900;opacity:.8;z-index:1}
+.cover .cover-title{font-family:Georgia,serif;font-size:1.45rem;line-height:1.02;font-weight:900;max-width:88%;z-index:1}
+.cover .cover-author{font-size:.78rem;font-weight:700;opacity:.82;z-index:1}
+.card-body{padding:17px}
+.card-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.card-title{font-family:Georgia,serif;font-size:1.2rem;line-height:1.1;margin:0}.author{color:var(--muted);font-size:.83rem;margin-top:5px}
+.rating{white-space:nowrap;color:var(--gold);font-weight:900;font-size:.84rem}
+.description{color:var(--muted);font-size:.86rem;margin:13px 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;gap:6px;flex-wrap:wrap}.tag{background:var(--surface-2);border-radius:99px;padding:5px 8px;font-size:.7rem;font-weight:750;color:var(--muted)}
+.card-actions{display:grid;grid-template-columns:1fr 42px;gap:8px;margin-top:15px}
+.details-btn{border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:11px;padding:9px;font-weight:800}
+.details-btn:hover{border-color:var(--accent);color:var(--accent)}
+.fav{border:1px solid var(--line);background:var(--surface-2);border-radius:11px;color:var(--muted);font-size:1.05rem}.fav.active{color:#e45b78;border-color:#e45b78;background:#ffeaf0}
+.empty{text-align:center;padding:70px 20px;display:none}.empty .emoji{font-size:3rem}.empty h3{font-family:Georgia,serif;font-size:1.8rem;margin:10px}.empty p{color:var(--muted);margin:0 auto 18px;max-width:450px}
+.about{padding:75px 0}.about-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:22px}.about-card{padding:30px;border:1px solid var(--line);border-radius:24px;background:var(--surface)}.about-card h3{font-family:Georgia,serif;font-size:1.7rem;margin-top:0}.about-card p{color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:.88rem}.footer-inner{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.modal{position:fixed;inset:0;background:rgba(10,8,15,.68);display:none;place-items:center;padding:20px;z-index:300;backdrop-filter:blur(7px)}
+.modal.show{display:grid}.modal-card{width:min(760px,100%);background:var(--surface);border:1px solid var(--line);border-radius:25px;box-shadow:0 30px 100px rgba(0,0,0,.35);overflow:hidden;animation:modalIn .25s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(.96) translateY(10px)}to{opacity:1;transform:none}}
+.modal-content{display:grid;grid-template-columns:230px 1fr}.modal-cover{min-height:400px}.modal-info{padding:30px}.modal-info h2{font-family:Georgia,serif;font-size:2.25rem;line-height:1;margin:8px 0}.modal-author{color:var(--muted);font-size:1rem}.modal-info p{color:var(--muted);margin:22px 0}.detail-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}.detail-item{background:var(--surface-2);padding:12px;border-radius:12px}.detail-item small{display:block;color:var(--muted);font-size:.7rem;text-transform:uppercase;font-weight:800}.detail-item strong{font-size:.9rem}.close{position:absolute;right:18px;top:18px;width:40px;height:40px;border:1px solid #ffffff44;background:#1118;color:white;border-radius:12px;font-size:1.2rem;z-index:2}
+.top-btn{position:fixed;right:22px;bottom:22px;width:45px;height:45px;border:0;border-radius:14px;background:var(--accent);color:#fff;box-shadow:0 10px 25px rgba(118,87,217,.3);display:none;z-index:90}.top-btn.show{display:block}
+@media(max-width:1050px){.book-grid{grid-template-columns:repeat(3,1fr)}.toolbar{grid-template-columns:1fr 1fr}.search-wrap{grid-column:1/-1}}
+@media(max-width:760px){:root{--header:66px}.nav-links{display:none;position:absolute;top:66px;left:0;right:0;background:var(--surface);border-bottom:1px solid var(--line);padding:18px 4%;flex-direction:column;gap:15px}.nav-links.open{display:flex}.menu-btn{display:grid}.hero{padding:60px 0 40px}.hero h1{font-size:3.6rem}.book-grid{grid-template-columns:repeat(2,1fr);gap:13px}.cover{height:230px;padding:16px}.cover .cover-title{font-size:1.2rem}.card-body{padding:13px}.about-grid{grid-template-columns:1fr}.modal-content{grid-template-columns:1fr}.modal-cover{min-height:210px;max-height:210px}.modal-info{padding:22px}.modal-info h2{font-size:1.9rem}}
+@media(max-width:500px){.container{width:min(94%,420px)}.nav-actions .fav-nav-label{display:none}.hero h1{font-size:3rem}.stats{gap:18px}.toolbar{grid-template-columns:1fr}.book-grid{grid-template-columns:1fr 1fr}.cover{height:205px}.description{display:none}.section-head{margin-top:35px}.detail-list{grid-template-columns:1fr}.toggle-row{overflow:auto}.toggle-row button{white-space:nowrap}.panel{padding:14px;border-radius:20px}}
+@media(max-width:360px){.book-grid{grid-template-columns:1fr}.cover{height:250px}}
+</style>
+</head>
+<body>
+<header class="header">
+  <nav class="nav container" aria-label="Main navigation">
+    <a class="brand" href="#home"><span class="brand-mark">L</span> libraria</a>
+    <div class="nav-links" id="navLinks">
+      <a href="#home">Home</a><a href="#discover">Discover</a><a href="#about">About</a>
+    </div>
+    <div class="nav-actions">
+      <button class="icon-btn" id="navFavorites" aria-label="Show favorites" title="Favorites">♡</button>
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle theme" title="Toggle dark mode">☾</button>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button>
+    </div>
+  </nav>
+</header>
+
+<main id="home">
+<section class="hero">
+  <div class="container">
+    <span class="eyebrow">✦ Curated for curious minds</span>
+    <h1>Find a book.<br><span>Find a world.</span></h1>
+    <p>Explore timeless classics, modern page-turners, brilliant ideas and unforgettable stories — all in one beautifully curated reading space.</p>
+    <div class="hero-actions">
+      <a class="primary" href="#discover">Explore the collection →</a>
+      <button class="secondary" id="randomBtn">✦ Surprise me</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><strong id="totalBooks">0</strong><span>books curated</span></div>
+      <div class="stat"><strong>25</strong><span>genres</span></div>
+      <div class="stat"><strong>3</strong><span>age groups</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="discover container" id="discover">
+  <div class="panel">
+    <div class="toggle-row" role="tablist" aria-label="Book type">
+      <button class="active" data-section="all">All Books</button>
+      <button data-section="fiction">Fiction</button>
+      <button data-section="nonfiction">Non-Fiction</button>
+    </div>
+    <div class="toolbar">
+      <div class="search-wrap"><span>⌕</span><input id="searchInput" class="search" type="search" placeholder="Search titles, authors, genres, descriptions..." aria-label="Search books"></div>
+      <select id="ageFilter" aria-label="Filter by age"><option value="all">All ages</option><option value="Children">Children</option><option value="YA">Young Adult</option><option value="Adult">Adult</option></select>
+      <select id="sortSelect" aria-label="Sort books"><option value="rating">Rating: High → Low</option><option value="title">Title: A → Z</option><option value="author">Author: A → Z</option></select>
+      <button class="secondary" id="clearBtn">Clear filters</button>
+    </div>
+    <div class="filter-tools">
+      <div class="filter-line"><span class="filter-label">Genre</span><div class="chips" id="genreChips"></div></div>
+    </div>
+    <div class="filter-tools">
+      <div class="filter-line"><span class="filter-label">View</span><div class="chips"><button class="chip active" id="favoritesChip">♡ Favorites</button></div></div>
+      <div class="result-count">Showing <b id="bookCount">0</b> books</div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div><h2 id="collectionTitle">The Collection</h2><p>Handpicked reads for your next chapter.</p></div>
+  </div>
+  <div class="book-grid" id="bookGrid"></div>
+  <div class="empty" id="emptyState"><div class="emoji">📚</div><h3>No books found</h3><p>Try another search or clear one of your filters to discover more reads.</p><button class="primary" id="emptyClear">Clear filters</button></div>
+</section>
+
+<section class="about" id="about">
+  <div class="container about-grid">
+    <article class="about-card"><span class="eyebrow">About Libraria</span><h3>A quieter way to discover great books.</h3><p>Libraria is a self-contained book discovery experience built around exploration rather than endless scrolling. Search, filter, sort and save titles that speak to you.</p></article>
+    <aside class="about-card"><h3>Built for readers</h3><p>Fiction for escape. Non-fiction for understanding. Children's books for wonder. YA for growing worlds. Adult reads for every kind of curiosity.</p><div class="meta"><span class="tag">No account required</span><span class="tag">Local favorites</span><span class="tag">Works offline</span></div></aside>
+  </div>
+</section>
+</main>
+
+<footer><div class="container footer-inner"><span>© 2026 Libraria. Made for readers.</span><span>Pure HTML · CSS · JavaScript</span></div></footer>
+
+<div class="modal" id="bookModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <button class="close" id="closeModal" aria-label="Close book details">×</button>
+    <div class="modal-content">
+      <div class="cover modal-cover" id="modalCover"></div>
+      <div class="modal-info">
+        <span class="eyebrow" id="modalGenre">Genre</span>
+        <h2 id="modalTitle">Book title</h2>
+        <div class="modal-author" id="modalAuthor">Author</div>
+        <p id="modalDescription"></p>
+        <div class="detail-list">
+          <div class="detail-item"><small>Rating</small><strong id="modalRating"></strong></div>
+          <div class="detail-item"><small>Age range</small><strong id="modalAgeRange"></strong></div>
+          <div class="detail-item"><small>Audience</small><strong id="modalAgeGroup"></strong></div>
+          <div class="detail-item"><small>Type</small><strong id="modalType"></strong></div>
+        </div>
+        <button class="primary" id="modalFav" style="margin-top:18px">♡ Add to favorites</button>
+      </div>
+    </div>
+  </div>
+</div>
+<button class="top-btn" id="topBtn" aria-label="Scroll to top">↑</button>
+
+<script>
+const books = [
+/* FICTION */
+{t:"The Hobbit",a:"J.R.R. Tolkien",g:"Fantasy",d:"A reluctant hobbit leaves his comfortable home and joins a quest filled with dwarves, dragons and unexpected courage.",age:"8–12",ag:"Children",r:4.8,type:"fiction",c:"linear-gradient(135deg,#2d6a4f,#142b21)"},
+{t:"Harry Potter and the Philosopher's Stone",a:"J.K. Rowling",g:"Fantasy",d:"An ordinary boy discovers a hidden magical world and begins his first unforgettable year at Hogwarts.",age:"9–12",ag:"Children",r:4.8,type:"fiction",c:"linear-gradient(135deg,#49348a,#1e163c)"},
+{t:"A Wizard of Earthsea",a:"Ursula K. Le Guin",g:"Fantasy",d:"A gifted young wizard learns that true power requires humility, responsibility and facing the shadow within.",age:"12–16",ag:"YA",r:4.7,type:"fiction",c:"linear-gradient(135deg,#155e75,#082f49)"},
+{t:"The Name of the Wind",a:"Patrick Rothfuss",g:"Fantasy",d:"A legendary musician and magician recounts the extraordinary story behind his rise from tragedy to myth.",age:"16+",ag:"Adult",r:4.7,type:"fiction",c:"linear-gradient(135deg,#8b5e34,#3e2412)"},
+{t:"The Priory of the Orange Tree",a:"Samantha Shannon",g:"Fantasy",d:"A sweeping epic of queens, dragons, secret orders and a world threatened by an ancient evil.",age:"16+",ag:"Adult",r:4.6,type:"fiction",c:"linear-gradient(135deg,#9f1239,#3f0714)"},
+{t:"Dune",a:"Frank Herbert",g:"Science Fiction",d:"On the desert planet Arrakis, political power, ecology and destiny collide around the universe's most valuable resource.",age:"16+",ag:"Adult",r:4.8,type:"fiction",c:"linear-gradient(135deg,#c27b2c,#4b2911)"},
+{t:"Ender's Game",a:"Orson Scott Card",g:"Science Fiction",d:"A gifted child is trained through increasingly demanding simulations for a conflict that may be more real than he knows.",age:"12–16",ag:"YA",r:4.7,type:"fiction",c:"linear-gradient(135deg,#1d4ed8,#101a45)"},
+{t:"The Martian",a:"Andy Weir",g:"Science Fiction",d:"Stranded alone on Mars, an astronaut uses ingenuity, engineering and humor to stay alive.",age:"14+",ag:"YA",r:4.7,type:"fiction",c:"linear-gradient(135deg,#b45309,#451a03)"},
+{t:"Project Hail Mary",a:"Andy Weir",g:"Science Fiction",d:"A lone astronaut wakes with no memory and discovers he may be humanity's last chance.",age:"16+",ag:"Adult",r:4.9,type:"fiction",c:"linear-gradient(135deg,#334155,#0f172a)"},
+{t:"The Left Hand of Darkness",a:"Ursula K. Le Guin",g:"Science Fiction",d:"An envoy enters a world where gender and society work differently, challenging everything he thought he understood.",age:"16+",ag:"Adult",r:4.6,type:"fiction",c:"linear-gradient(135deg,#475569,#172033)"},
+{t:"The Hound of the Baskervilles",a:"Arthur Conan Doyle",g:"Mystery & Thriller",d:"Sherlock Holmes investigates a sinister family legend and a terrifying hound haunting the Devon moors.",age:"12+",ag:"YA",r:4.7,type:"fiction",c:"linear-gradient(135deg,#374151,#111827)"},
+{t:"Gone Girl",a:"Gillian Flynn",g:"Mystery & Thriller",d:"A wife's disappearance turns a marriage into a maze of secrets, unreliable stories and media scrutiny.",age:"18+",ag:"Adult",r:4.5,type:"fiction",c:"linear-gradient(135deg,#7f1d1d,#290b0b)"},
+{t:"The Silent Patient",a:"Alex Michaelides",g:"Mystery & Thriller",d:"A famous painter stops speaking after a shocking crime, and a determined therapist tries to uncover why.",age:"18+",ag:"Adult",r:4.4,type:"fiction",c:"linear-gradient(135deg,#334155,#09090b)"},
+{t:"And Then There Were None",a:"Agatha Christie",g:"Mystery & Thriller",d:"Ten strangers arrive on an isolated island, where a mysterious voice accuses each of them of murder.",age:"14+",ag:"YA",r:4.7,type:"fiction",c:"linear-gradient(135deg,#1f2937,#030712)"},
+{t:"The Thursday Murder Club",a:"Richard Osman",g:"Mystery & Thriller",d:"Four friends living in a retirement community investigate a real murder with wit, warmth and persistence.",age:"16+",ag:"Adult",r:4.6,type:"fiction",c:"linear-gradient(135deg,#0f766e,#042f2e)"},
+{t:"Pride and Prejudice",a:"Jane Austen",g:"Romance",d:"Elizabeth Bennet navigates family expectations, social conventions and a complicated attraction to Mr. Darcy.",age:"14+",ag:"YA",r:4.8,type:"fiction",c:"linear-gradient(135deg,#be6681,#491c2b)"},
+{t:"Jane Eyre",a:"Charlotte Brontë",g:"Romance",d:"An independent young woman seeks love, dignity and a life of her own through hardship and mystery.",age:"14+",ag:"YA",r:4.7,type:"fiction",c:"linear-gradient(135deg,#7c3f58,#2c1722)"},
+{t:"The Notebook",a:"Nicholas Sparks",g:"Romance",d:"A tender story about enduring love, memory and the choices that shape a lifetime.",age:"16+",ag:"Adult",r:4.3,type:"fiction",c:"linear-gradient(135deg,#9f6b53,#42251b)"},
+{t:"Beach Read",a:"Emily Henry",g:"Romance",d:"Two rival writers challenge each other to swap genres and unexpectedly discover something deeper.",age:"16+",ag:"Adult",r:4.5,type:"fiction",c:"linear-gradient(135deg,#0f766e,#164e63)"},
+{t:"The Book Thief",a:"Markus Zusak",g:"Historical Fiction",d:"In Nazi Germany, a young girl finds comfort and rebellion through books while Death watches her story unfold.",age:"14+",ag:"YA",r:4.8,type:"fiction",c:"linear-gradient(135deg,#5b4636,#211912)"},
+{t:"All the Light We Cannot See",a:"Anthony Doerr",g:"Historical Fiction",d:"A blind French girl and a brilliant German boy cross paths during World War II.",age:"16+",ag:"Adult",r:4.6,type:"fiction",c:"linear-gradient(135deg,#35658a,#152c3f)"},
+{t:"The Nightingale",a:"Kristin Hannah",g:"Historical Fiction",d:"Two sisters demonstrate different kinds of courage and resistance during the German occupation of France.",age:"16+",ag:"Adult",r:4.7,type:"fiction",c:"linear-gradient(135deg,#64748b,#1e293b)"},
+{t:"The Tattooist of Auschwitz",a:"Heather Morris",g:"Historical Fiction",d:"A novel inspired by the story of a prisoner who finds love and determination amid unimaginable circumstances.",age:"16+",ag:"Adult",r:4.5,type:"fiction",c:"linear-gradient(135deg,#57534e,#1c1917)"},
+{t:"Frankenstein",a:"Mary Shelley",g:"Horror",d:"A scientist creates life and faces the devastating consequences of abandoning his creation.",age:"14+",ag:"YA",r:4.6,type:"fiction",c:"linear-gradient(135deg,#334155,#09090b)"},
+{t:"Dracula",a:"Bram Stoker",g:"Horror",d:"An ancient vampire's arrival in England unleashes a chilling battle between darkness and determined hunters.",age:"16+",ag:"Adult",r:4.5,type:"fiction",c:"linear-gradient(135deg,#7f1d1d,#09090b)"},
+{t:"The Haunting of Hill House",a:"Shirley Jackson",g:"Horror",d:"Four people enter an infamous house to study its mysteries and discover that the house may be studying them.",age:"16+",ag:"Adult",r:4.5,type:"fiction",c:"linear-gradient(135deg,#475569,#171717)"},
+{t:"Coraline",a:"Neil Gaiman",g:"Horror",d:"A curious girl finds a secret door to a strangely perfect world that hides a sinister truth.",age:"8–12",ag:"Children",r:4.8,type:"fiction",c:"linear-gradient(135deg,#4338ca,#111827)"},
+{t:"Treasure Island",a:"Robert Louis Stevenson",g:"Adventure",d:"Young Jim Hawkins joins a dangerous voyage in search of buried treasure and encounters unforgettable pirates.",age:"9–12",ag:"Children",r:4.7,type:"fiction",c:"linear-gradient(135deg,#0369a1,#082f49)"},
+{t:"The Count of Monte Cristo",a:"Alexandre Dumas",g:"Adventure",d:"Wrongfully imprisoned, Edmond Dantès escapes and returns with a carefully planned quest for justice.",age:"16+",ag:"Adult",r:4.8,type:"fiction",c:"linear-gradient(135deg,#4c1d95,#1e1b4b)"},
+{t:"Life of Pi",a:"Yann Martel",g:"Adventure",d:"After a shipwreck, a young boy survives at sea with an unlikely and dangerous companion.",age:"14+",ag:"YA",r:4.6,type:"fiction",c:"linear-gradient(135deg,#0891b2,#082f49)"},
+{t:"The Old Man and the Sea",a:"Ernest Hemingway",g:"Literary Fiction",d:"An aging fisherman's struggle against nature becomes a meditation on endurance, dignity and hope.",age:"14+",ag:"YA",r:4.6,type:"fiction",c:"linear-gradient(135deg,#0369a1,#164e63)"},
+{t:"The Great Gatsby",a:"F. Scott Fitzgerald",g:"Classics",d:"A mysterious millionaire throws lavish parties while pursuing an idealized love in Jazz Age America.",age:"16+",ag:"Adult",r:4.5,type:"fiction",c:"linear-gradient(135deg,#a16207,#422006)"},
+{t:"To Kill a Mockingbird",a:"Harper Lee",g:"Classics",d:"Through a child's eyes, a Southern town confronts prejudice, justice and moral courage.",age:"14+",ag:"YA",r:4.8,type:"fiction",c:"linear-gradient(135deg,#166534,#052e16)"},
+{t:"The Little Prince",a:"Antoine de Saint-Exupéry",g:"Children's Fiction",d:"A pilot stranded in the desert meets a mysterious little prince whose journey reveals lessons about love and friendship.",age:"6–10",ag:"Children",r:4.9,type:"fiction",c:"linear-gradient(135deg,#2563eb,#172554)"},
+{t:"Charlotte's Web",a:"E.B. White",g:"Children's Fiction",d:"A gentle friendship between a pig and a spider becomes a story of loyalty, kindness and growing up.",age:"6–10",ag:"Children",r:4.8,type:"fiction",c:"linear-gradient(135deg,#15803d,#14532d)"},
+{t:"The Hunger Games",a:"Suzanne Collins",g:"Young Adult",d:"Katniss Everdeen volunteers for a televised fight to the death and becomes a symbol of resistance.",age:"12–16",ag:"YA",r:4.7,type:"fiction",c:"linear-gradient(135deg,#b91c1c,#450a0a)"},
+{t:"The Fault in Our Stars",a:"John Green",g:"Young Adult",d:"Two teenagers meet at a support group and build a sharp, funny and deeply meaningful relationship.",age:"14+",ag:"YA",r:4.5,type:"fiction",c:"linear-gradient(135deg,#0e7490,#164e63)"},
+{t:"1984",a:"George Orwell",g:"Dystopian",d:"In a society ruled by surveillance and propaganda, Winston Smith begins questioning the world around him.",age:"16+",ag:"Adult",r:4.8,type:"fiction",c:"linear-gradient(135deg,#991b1b,#1c1917)"},
+{t:"Brave New World",a:"Aldous Huxley",g:"Dystopian",d:"A highly controlled future promises comfort and stability while sacrificing individuality and freedom.",age:"16+",ag:"Adult",r:4.6,type:"fiction",c:"linear-gradient(135deg,#334155,#0f172a)"},
+/* NONFICTION */
+{t:"Long Walk to Freedom",a:"Nelson Mandela",g:"Biography & Memoir",d:"Nelson Mandela recounts his life, political journey and decades-long struggle against apartheid.",age:"16+",ag:"Adult",r:4.8,type:"nonfiction",c:"linear-gradient(135deg,#166534,#052e16)"},
+{t:"Educated",a:"Tara Westover",g:"Biography & Memoir",d:"A memoir about education, family, self-invention and the difficult process of finding one's own path.",age:"16+",ag:"Adult",r:4.7,type:"nonfiction",c:"linear-gradient(135deg,#7c3aed,#2e1065)"},
+{t:"Steve Jobs",a:"Walter Isaacson",g:"Biography & Memoir",d:"A detailed biography based on extensive interviews exploring the life and work of Apple's co-founder.",age:"16+",ag:"Adult",r:4.5,type:"nonfiction",c:"linear-gradient(135deg,#374151,#111827)"},
+{t:"The Diary of a Young Girl",a:"Anne Frank",g:"Biography & Memoir",d:"Anne Frank's diary records the hopes, fears and everyday life of a young girl in hiding during World War II.",age:"12+",ag:"YA",r:4.8,type:"nonfiction",c:"linear-gradient(135deg,#92400e,#451a03)"},
+{t:"Sapiens",a:"Yuval Noah Harari",g:"History",d:"A broad narrative of human history, from early hunter-gatherers to modern societies.",age:"16+",ag:"Adult",r:4.7,type:"nonfiction",c:"linear-gradient(135deg,#92400e,#292524)"},
+{t:"Guns, Germs, and Steel",a:"Jared Diamond",g:"History",d:"An attempt to explain how geography, environment and technology shaped unequal historical development.",age:"16+",ag:"Adult",r:4.4,type:"nonfiction",c:"linear-gradient(135deg,#57534e,#1c1917)"},
+{t:"A Brief History of Time",a:"Stephen Hawking",g:"Science",d:"An accessible journey through cosmology, black holes, time and the fundamental questions of the universe.",age:"14+",ag:"YA",r:4.6,type:"nonfiction",c:"linear-gradient(135deg,#312e81,#0f172a)"},
+{t:"Cosmos",a:"Carl Sagan",g:"Science",d:"A poetic exploration of science, evolution, humanity and our place in the vast universe.",age:"12+",ag:"YA",r:4.8,type:"nonfiction",c:"linear-gradient(135deg,#1d4ed8,#172554)"},
+{t:"The Selfish Gene",a:"Richard Dawkins",g:"Science",d:"An influential account of evolution that examines natural selection through the lens of genes.",age:"16+",ag:"Adult",r:4.5,type:"nonfiction",c:"linear-gradient(135deg,#047857,#022c22)"},
+{t:"Thinking, Fast and Slow",a:"Daniel Kahneman",g:"Psychology",d:"A landmark exploration of the two broad systems people use to think, judge and make decisions.",age:"16+",ag:"Adult",r:4.6,type:"nonfiction",c:"linear-gradient(135deg,#4338ca,#1e1b4b)"},
+{t:"Man's Search for Meaning",a:"Viktor E. Frankl",g:"Psychology",d:"A psychiatrist reflects on suffering, survival and the human search for meaning.",age:"16+",ag:"Adult",r:4.8,type:"nonfiction",c:"linear-gradient(135deg,#78716c,#292524)"},
+{t:"The Power of Habit",a:"Charles Duhigg",g:"Psychology",d:"An engaging look at how habits form and how understanding their structure can change behavior.",age:"14+",ag:"YA",r:4.5,type:"nonfiction",c:"linear-gradient(135deg,#0f766e,#042f2e)"},
+{t:"Meditations",a:"Marcus Aurelius",g:"Philosophy",d:"Private reflections from a Roman emperor on discipline, perspective, virtue and living well.",age:"16+",ag:"Adult",r:4.7,type:"nonfiction",c:"linear-gradient(135deg,#57534e,#1c1917)"},
+{t:"The Republic",a:"Plato",g:"Philosophy",d:"A foundational philosophical dialogue exploring justice, education, politics and the ideal society.",age:"16+",ag:"Adult",r:4.5,type:"nonfiction",c:"linear-gradient(135deg,#1e3a8a,#172554)"},
+{t:"Letters from a Stoic",a:"Seneca",g:"Philosophy",d:"Practical Stoic reflections on adversity, time, friendship, wealth and the pursuit of a good life.",age:"16+",ag:"Adult",r:4.6,type:"nonfiction",c:"linear-gradient(135deg,#365314,#1a2e05)"},
+{t:"Atomic Habits",a:"James Clear",g:"Self-Help",d:"A practical framework for building good habits, breaking bad ones and making small improvements compound.",age:"14+",ag:"YA",r:4.8,type:"nonfiction",c:"linear-gradient(135deg,#7c3aed,#3b0764)"},
+{t:"How to Win Friends and Influence People",a:"Dale Carnegie",g:"Self-Help",d:"Classic advice on communication, relationships and handling interactions with other people.",age:"16+",ag:"Adult",r:4.5,type:"nonfiction",c:"linear-gradient(135deg,#0369a1,#082f49)"},
+{t:"The 7 Habits of Highly Effective People",a:"Stephen R. Covey",g:"Self-Help",d:"A principle-centered approach to personal effectiveness, responsibility and long-term growth.",age:"16+",ag:"Adult",r:4.6,type:"nonfiction",c:"linear-gradient(135deg,#15803d,#052e16)"},
+{t:"The Psychology of Money",a:"Morgan Housel",g:"Business & Finance",d:"Timeless lessons about behavior, risk, wealth and why financial decisions are rarely purely mathematical.",age:"16+",ag:"Adult",r:4.8,type:"nonfiction",c:"linear-gradient(135deg,#ca8a04,#422006)"},
+{t:"The Intelligent Investor",a:"Benjamin Graham",g:"Business & Finance",d:"A classic introduction to value investing, risk management and disciplined financial thinking.",age:"18+",ag:"Adult",r:4.5,type:"nonfiction",c:"linear-gradient(135deg,#166534,#052e16)"},
+{t:"Zero to One",a:"Peter Thiel",g:"Business & Finance",d:"A contrarian discussion of startups, innovation, competition and creating new value.",age:"16+",ag:"Adult",r:4.4,type:"nonfiction",c:"linear-gradient(135deg,#4f46e5,#1e1b4b)"},
+{t:"The Lean Startup",a:"Eric Ries",g:"Business & Finance",d:"A framework for building products through experimentation, validated learning and rapid feedback.",age:"16+",ag:"Adult",r:4.4,type:"nonfiction",c:"linear-gradient(135deg,#0f766e,#042f2e)"},
+{t:"The Innovators",a:"Walter Isaacson",g:"Technology",d:"The collaborative history of the people and ideas behind the digital revolution.",age:"16+",ag:"Adult",r:4.5,type:"nonfiction",c:"linear-gradient(135deg,#2563eb,#172554)"},
+{t:"Clean Code",a:"Robert C. Martin",g:"Technology",d:"Practical principles and patterns for writing software that is readable, maintainable and robust.",age:"16+",ag:"Adult",r:4.7,type:"nonfiction",c:"linear-gradient(135deg,#334155,#020617)"},
+{t:"The Pragmatic Programmer",a:"Andrew Hunt & David Thomas",g:"Technology",d:"A practical guide to software craftsmanship, problem solving, adaptability and professional development.",age:"16+",ag:"Adult",r:4.8,type:"nonfiction",c:"linear-gradient(135deg,#0e7490,#082f49)"},
+{t:"Into the Wild",a:"Jon Krakauer",g:"Travel",d:"An investigation into the life and journey of Christopher McCandless and his fatal adventure into the Alaskan wilderness.",age:"16+",ag:"Adult",r:4.6,type:"nonfiction",c:"linear-gradient(135deg,#166534,#1c1917)"},
+{t:"A Walk in the Woods",a:"Bill Bryson",g:"Travel",d:"A humorous account of hiking the Appalachian Trail and encountering nature, history and fellow travelers.",age:"14+",ag:"YA",r:4.5,type:"nonfiction",c:"linear-gradient(135deg,#15803d,#14532d)"},
+{t:"The Geography of Bliss",a:"Eric Weiner",g:"Travel",d:"A curious journey across countries exploring what different cultures believe makes people happy.",age:"16+",ag:"Adult",r:4.3,type:"nonfiction",c:"linear-gradient(135deg,#0f766e,#164e63)"},
+{t:"In Cold Blood",a:"Truman Capote",g:"True Crime",d:"A landmark narrative investigation into a brutal crime and its impact on a small Kansas community.",age:"18+",ag:"Adult",r:4.5,type:"nonfiction",c:"linear-gradient(135deg,#3f3f46,#09090b)"},
+{t:"I'll Be Gone in the Dark",a:"Michelle McNamara",g:"True Crime",d:"A deeply researched investigation into the search for a serial offender who terrorized California communities.",age:"18+",ag:"Adult",r:4.6,type:"nonfiction",c:"linear-gradient(135deg,#27272a,#09090b)"},
+{t:"On Writing",a:"Stephen King",g:"Essays",d:"Part memoir and part craft guide, this book explores writing habits, revision and the life of a storyteller.",age:"16+",ag:"Adult",r:4.8,type:"nonfiction",c:"linear-gradient(135deg,#991b1b,#450a0a)"},
+{t:"The Art of War",a:"Sun Tzu",g:"Essays",d:"Ancient strategic reflections on preparation, leadership, conflict and understanding circumstances.",age:"14+",ag:"YA",r:4.6,type:"nonfiction",c:"linear-gradient(135deg,#57534e,#292524)"},
+{t:"Walden",a:"Henry David Thoreau",g:"Essays",d:"Reflections on simple living, nature, work and independence from society's assumptions.",age:"16+",ag:"Adult",r:4.3,type:"nonfiction",c:"linear-gradient(135deg,#166534,#052e16)"},
+{t:"The Body Keeps the Score",a:"Bessel van der Kolk",g:"Health & Wellness",d:"An overview of how trauma can affect the body and mind, with discussion of therapeutic approaches.",age:"18+",ag:"Adult",r:4.6,type:"nonfiction",c:"linear-gradient(135deg,#9f1239,#4c0519)"},
+{t:"Why We Sleep",a:"Matthew Walker",g:"Health & Wellness",d:"A wide-ranging discussion of sleep science and its connections to learning, health and daily life.",age:"16+",ag:"Adult",r:4.4,type:"nonfiction",c:"linear-gradient(135deg,#312e81,#111827)"},
+{t:"The Whole-Brain Child",a:"Daniel J. Siegel & Tina Payne Bryson",g:"Children's Non-Fiction",d:"A parent-friendly guide to children's developing brains and practical ways to support emotional growth.",age:"Adult",ag:"Adult",r:4.5,type:"nonfiction",c:"linear-gradient(135deg,#0f766e,#134e4a)"},
+{t:"National Geographic Kids: Weird But True!",a:"National Geographic Kids",g:"Children's Non-Fiction",d:"A colorful collection of surprising facts designed to spark children's curiosity about the world.",age:"6–10",ag:"Children",r:4.7,type:"nonfiction",c:"linear-gradient(135deg,#d97706,#451a03)"},
+{t:"DKfindout! Science",a:"DK",g:"Children's Non-Fiction",d:"A visual introduction to science packed with photographs, illustrations, facts and challenges for curious young learners.",age:"6–10",ag:"Children",r:4.6,type:"nonfiction",c:"linear-gradient(135deg,#0284c7,#082f49)"},
+{t:"Astrophysics for Young People in a Hurry",a:"Neil deGrasse Tyson",g:"Science",d:"A lively introduction to cosmic questions, from planets and stars to black holes and the universe.",age:"10–14",ag:"Children",r:4.7,type:"nonfiction",c:"linear-gradient(135deg,#4338ca,#172554)"}
+];
+
+
+const coverISBNs={"The Hobbit": "9780261102217", "Harry Potter and the Philosopher's Stone": "9780747532699", "A Wizard of Earthsea": "9780547773742", "The Name of the Wind": "9780756404741", "The Priory of the Orange Tree": "9781408883358", "Dune": "9780441172719", "Ender's Game": "9780765342294", "The Martian": "9780091956141", "Project Hail Mary": "9780593135211", "The Left Hand of Darkness": "9780441478125", "The Hound of the Baskervilles": "9780140437502", "Gone Girl": "9780553418361", "The Silent Patient": "9781250301697", "And Then There Were None": "9780062073488", "The Thursday Murder Club": "9780241988275", "Pride and Prejudice": "9780141439518", "Jane Eyre": "9780141441146", "The Notebook": "9780446696070", "Beach Read": "9781984806734", "The Book Thief": "9780375842207", "All the Light We Cannot See": "9781501173219", "The Nightingale": "9780312577223", "The Tattooist of Auschwitz": "9780062797155", "Frankenstein": "9780486282114", "Dracula": "9780486411095", "The Haunting of Hill House": "9780143039983", "Coraline": "9780380807345", "Treasure Island": "9780486275594", "The Count of Monte Cristo": "9780140449266", "Life of Pi": "9780156027328", "The Old Man and the Sea": "9780684830490", "The Great Gatsby": "9780743273565", "To Kill a Mockingbird": "9780061120084", "The Little Prince": "9780156013987", "Charlotte's Web": "9780064400558", "The Hunger Games": "9780439023481", "The Fault in Our Stars": "9780525428028", "1984": "9780451524935", "Brave New World": "9780060850524", "Long Walk to Freedom": "9780316548182", "Educated": "9780399590504", "Steve Jobs": "9781451648539", "The Diary of a Young Girl": "9780553296983", "Sapiens": "9780062316097", "Guns, Germs, and Steel": "9780393317558", "A Brief History of Time": "9780553380163", "Cosmos": "9780345539434", "The Selfish Gene": "9780198788607", "Thinking, Fast and Slow": "9780374533557", "Man's Search for Meaning": "9780807014295", "The Power of Habit": "9780812981605", "Meditations": "9780812968255", "The Republic": "9780140455113", "Letters from a Stoic": "9780141395852", "Atomic Habits": "9780735211292", "How to Win Friends and Influence People": "9780671027032", "The 7 Habits of Highly Effective People": "9781982137274", "The Psychology of Money": "9780857197689", "The Intelligent Investor": "9780060555665", "Zero to One": "9780804139298", "The Lean Startup": "9780307887894", "The Innovators": "9781451640755", "Clean Code": "9780132350884", "The Pragmatic Programmer": "9780135957059", "Into the Wild": "9780385486804", "A Walk in the Woods": "9780307279460", "The Geography of Bliss": "9780446698871", "In Cold Blood": "9780679745587", "I'll Be Gone in the Dark": "9780062319784", "On Writing": "9781439156810", "The Art of War": "9781590302255", "Walden": "9781505290366", "The Body Keeps the Score": "9780143127741", "Why We Sleep": "9781501144318", "The Whole-Brain Child": "9780553386691", "National Geographic Kids: Weird But True!": "9781426312835", "DKfindout! Science": "9781465454249", "Astrophysics for Young People in a Hurry": "9780393356502"};
+let state={section:"all",genre:"all",age:"all",search:"",sort:"rating",favoritesOnly:false};
+let favorites=new Set(JSON.parse(localStorage.getItem("librariaFavorites")||"[]"));
+let activeModalBook=null;
+
+const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
+
+function saveFavorites(){localStorage.setItem("librariaFavorites",JSON.stringify([...favorites]))}
+function renderGenres(){
+  const relevant=books.filter(b=>state.section==="all"||b.type===state.section);
+  const genres=[...new Set(relevant.map(b=>b.g))].sort();
+  $("#genreChips").innerHTML=`<button class="chip ${state.genre==="all"?"active":""}" data-genre="all">All</button>`+
+    genres.map(g=>`<button class="chip ${state.genre===g?"active":""}" data-genre="${escapeAttr(g)}">${escapeHTML(g)}</button>`).join("");
+  $$("#genreChips .chip").forEach(btn=>btn.addEventListener("click",()=>{state.genre=btn.dataset.genre;renderGenres();renderBooks()}));
+}
+function filterBooks(){
+  const q=state.search.toLowerCase().trim();
+  return books.filter(b=>{
+    const sectionOk=state.section==="all"||b.type===state.section;
+    const genreOk=state.genre==="all"||b.g===state.genre;
+    const ageOk=state.age==="all"||b.ag===state.age;
+    const favOk=!state.favoritesOnly||favorites.has(b.t);
+    const searchOk=!q||[b.t,b.a,b.g,b.d].some(v=>v.toLowerCase().includes(q));
+    return sectionOk&&genreOk&&ageOk&&favOk&&searchOk;
+  }).sort((a,b)=>{
+    if(state.sort==="title")return a.t.localeCompare(b.t);
+    if(state.sort==="author")return a.a.localeCompare(b.a);
+    return b.r-a.r;
+  });
+}
+function renderBooks(){
+  const list=filterBooks();
+  $("#bookCount").textContent=list.length;
+  $("#collectionTitle").textContent=state.favoritesOnly?"Your Favorites":state.section==="fiction"?"Fiction Collection":state.section==="nonfiction"?"Non-Fiction Collection":"The Collection";
+  $("#bookGrid").innerHTML=list.map((b,i)=>cardHTML(b,i)).join("");
+  $("#emptyState").style.display=list.length?"none":"block";
+  $$("#bookGrid .details-btn").forEach(btn=>btn.addEventListener("click",()=>openBookModal(btn.dataset.title)));
+  $$("#bookGrid .fav").forEach(btn=>btn.addEventListener("click",e=>{e.stopPropagation();toggleFavorite(btn.dataset.title)}));
+}
+function cardHTML(b,i){
+  const fav=favorites.has(b.t);
+  return `<article class="book-card" style="animation-delay:${Math.min(i*18,180)}ms">
+    <div class="cover" style="background:${b.c}">
+      ${coverISBNs[b.t]?`<img class="cover-img" src="https://covers.openlibrary.org/b/isbn/${coverISBNs[b.t]}-L.jpg" alt="Cover of ${escapeAttr(b.t)}" loading="lazy" onerror="this.style.display='none'">`:''}
+      <span class="cover-fallback"><span class="mini">${b.g}</span><span class="cover-title">${escapeHTML(b.t)}</span><span class="cover-author">${escapeHTML(b.a)}</span></span>
+    </div>
+    <div class="card-body"><div class="card-top"><div><h3 class="card-title">${escapeHTML(b.t)}</h3><div class="author">${escapeHTML(b.a)}</div></div><span class="rating">★ ${b.r}</span></div>
+    <p class="description">${escapeHTML(b.d)}</p><div class="meta"><span class="tag">${b.ag}</span><span class="tag">${b.age}</span></div>
+    <div class="card-actions"><button class="details-btn" data-title="${escapeAttr(b.t)}">View details</button><button class="fav ${fav?"active":""}" data-title="${escapeAttr(b.t)}" aria-label="${fav?"Remove from":"Add to"} favorites">${fav?"♥":"♡"}</button></div></div>
+  </article>`;
+}
+function toggleFavorite(title){
+  if(favorites.has(title))favorites.delete(title);else favorites.add(title);
+  saveFavorites();updateFavButton();renderBooks();
+  if(activeModalBook?.t===title)updateModalFav();
+}
+function updateFavButton(){$("#favoritesChip").classList.toggle("active",state.favoritesOnly);$("#navFavorites").textContent=state.favoritesOnly?"♥":"♡"}
+function openBookModal(title){
+  const b=books.find(x=>x.t===title);if(!b)return;activeModalBook=b;
+  $("#modalGenre").textContent=b.g;$("#modalTitle").textContent=b.t;$("#modalAuthor").textContent=b.a;
+  $("#modalDescription").textContent=b.d;$("#modalRating").textContent=`★ ${b.r} / 5`;
+  $("#modalAgeRange").textContent=b.age;$("#modalAgeGroup").textContent=b.ag;$("#modalType").textContent=b.type==="fiction"?"Fiction":"Non-Fiction";
+  $("#modalCover").style.background=b.c;$("#modalCover").innerHTML=`<span class="mini">${b.g}</span><span class="cover-title">${escapeHTML(b.t)}</span><span class="cover-author">${escapeHTML(b.a)}</span>`;
+  updateModalFav();$("#bookModal").classList.add("show");$("#bookModal").setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
+}
+function updateModalFav(){const yes=favorites.has(activeModalBook?.t);$("#modalFav").textContent=yes?"♥ Remove from favorites":"♡ Add to favorites"}
+function closeBookModal(){$("#bookModal").classList.remove("show");$("#bookModal").setAttribute("aria-hidden","true");document.body.style.overflow="";activeModalBook=null}
+function clearFilters(){state={section:"all",genre:"all",age:"all",search:"",sort:"rating",favoritesOnly:false};$("#searchInput").value="";$("#ageFilter").value="all";$("#sortSelect").value="rating";$$(".toggle-row button").forEach(x=>x.classList.toggle("active",x.dataset.section==="all"));updateFavButton();renderGenres();renderBooks()}
+function toggleTheme(){
+  const dark=document.documentElement.dataset.theme==="dark";document.documentElement.dataset.theme=dark?"light":"dark";
+  localStorage.setItem("librariaTheme",dark?"light":"dark");$("#themeBtn").textContent=dark?"☾":"☀";
+}
+function escapeHTML(s){return s.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function escapeAttr(s){return escapeHTML(s)}
+function randomBook(){
+  const list=filterBooks();const b=list[Math.floor(Math.random()*list.length)]||books[Math.floor(Math.random()*books.length)];openBookModal(b.t)
+}
+
+$("#searchInput").addEventListener("input",e=>{state.search=e.target.value;renderBooks()});
+$("#ageFilter").addEventListener("change",e=>{state.age=e.target.value;renderBooks()});
+$("#sortSelect").addEventListener("change",e=>{state.sort=e.target.value;renderBooks()});
+$$(".toggle-row button").forEach(btn=>btn.addEventListener("click",()=>{state.section=btn.dataset.section;state.genre="all";$$(".toggle-row button").forEach(x=>x.classList.toggle("active",x===btn));renderGenres();renderBooks()}));
+$("#favoritesChip").addEventListener("click",()=>{state.favoritesOnly=!state.favoritesOnly;updateFavButton();renderBooks()});
+$("#navFavorites").addEventListener("click",()=>{$("#favoritesChip").click();$("#discover").scrollIntoView({behavior:"smooth"})});
+$("#clearBtn").addEventListener("click",clearFilters);$("#emptyClear").addEventListener("click",clearFilters);
+$("#themeBtn").addEventListener("click",toggleTheme);$("#randomBtn").addEventListener("click",randomBook);
+$("#closeModal").addEventListener("click",closeBookModal);$("#modalFav").addEventListener("click",()=>activeModalBook&&toggleFavorite(activeModalBook.t));
+$("#bookModal").addEventListener("click",e=>{if(e.target===e.currentTarget)closeBookModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#bookModal").classList.contains("show"))closeBookModal()});
+$("#menuBtn").addEventListener("click",()=>{const open=$("#navLinks").classList.toggle("open");$("#menuBtn").setAttribute("aria-expanded",open)});
+$$(".nav-links a").forEach(a=>a.addEventListener("click",()=>{$("#navLinks").classList.remove("open");$("#menuBtn").setAttribute("aria-expanded","false")}));
+$("#topBtn").addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));
+addEventListener("scroll",()=>$("#topBtn").classList.toggle("show",scrollY>500));
+
+const savedTheme=localStorage.getItem("librariaTheme")||"light";document.documentElement.dataset.theme=savedTheme;$("#themeBtn").textContent=savedTheme==="dark"?"☀":"☾";
+$("#totalBooks").textContent=books.length;
+renderGenres();renderBooks();
+</script>
+<style>
+#libChatOpen{position:fixed;right:22px;bottom:80px;z-index:150;border:0;border-radius:18px;padding:14px 19px;background:var(--accent);color:white;font-weight:800;box-shadow:var(--shadow)}
+#libChat{position:fixed;inset:auto 20px 140px auto;margin:0;width:min(390px,calc(100vw - 40px));height:min(540px,calc(100dvh - 155px));padding:0;border:1px solid var(--line);border-radius:22px;background:var(--surface);color:var(--text);box-shadow:var(--shadow);z-index:200;overflow:hidden}
+#libChat[open]{display:flex;flex-direction:column}#libChat header{display:flex;justify-content:space-between;align-items:center;padding:16px;background:var(--accent-soft)}#libChat header button{border:0;background:transparent;color:var(--text);font-size:24px}#libChatLog{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}.libChatMsg{padding:10px 13px;border-radius:14px;background:var(--surface-2);max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere}.libChatUser{align-self:flex-end;background:var(--accent);color:white}#libChat form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}#libChatInput{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface-2);color:var(--text)}#libChat form button{background:var(--accent);color:white;border:0;border-radius:12px;padding:10px}#libChat small{padding:0 12px 10px;color:var(--muted)}.libChatBook{display:block;margin-top:8px;border:1px solid var(--line);border-radius:9px;padding:8px;background:var(--surface);color:var(--text);text-align:left;width:100%}
+</style>
+<button id="libChatOpen" aria-controls="libChat" aria-expanded="false">✦ AI Bot</button>
+<dialog id="libChat" aria-labelledby="libChatTitle"><header><strong id="libChatTitle">✦ Libraria AI Bot</strong><button id="libChatClose" aria-label="Close chat">×</button></header><div id="libChatLog" role="log" aria-live="polite"></div><form id="libChatForm"><input id="libChatInput" aria-label="Your question or suggestion" placeholder="Ask a question or suggest a book…" required maxlength="1000"><button type="submit">Send</button></form><small>Local book assistant · Feedback stays on this device.</small></dialog>
+<script>
+(()=>{const el=id=>document.getElementById(id),dialog=el('libChat'),input=el('libChatInput'),log=el('libChatLog'),launcher=el('libChatOpen');let last=[];
+function message(text,user=false,list=[]){const node=document.createElement('div');node.className='libChatMsg'+(user?' libChatUser':'');node.textContent=text;for(const b of list){const btn=document.createElement('button');btn.className='libChatBook';btn.textContent=b.t+' — '+b.a+' · ★ '+b.r;btn.onclick=()=>{dialog.close();openBookModal(b.t)};node.append(btn)}log.append(node);log.scrollTop=log.scrollHeight}
+function reply(raw){const q=raw.toLowerCase().trim();if(/^(feedback|suggestion)\s*[:\-]|\b(add|include)\b.*\b(book|feature|website)\b/.test(q)){try{const entries=JSON.parse(localStorage.getItem('librariaFeedback')||'[]');entries.push({text:raw,date:new Date().toISOString()});localStorage.setItem('librariaFeedback',JSON.stringify(entries));message('Thank you! Your suggestion was saved on this device, not sent to the website owner.')}catch{message('Thank you! Local storage is unavailable, so your suggestion could not be saved.')}return}if(/^(hi|hello|hey)[!. ]*$/.test(q)){message('Hello! Ask me for book recommendations, authors, genres, ratings or age groups. To leave feedback, type Feedback: followed by your suggestion.');return}if(/how many|total books/.test(q)){message('Our collection contains '+books.length+' books.');return}if(/favorites|favourites/.test(q)){const found=books.filter(b=>favorites.has(b.t));message(found.length?'Here are your saved books.':'You have no saved favorites yet.',false,found.slice(0,5));return}
+const norm=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();const nq=norm(q);const exact=books.filter(b=>nq.includes(norm(b.t))&&norm(b.t).length>2);if(exact.length){last=exact;message(exact.slice(0,3).map(b=>b.t+' by '+b.a+'\n'+b.d+'\nGenre: '+b.g+' | Age: '+b.age+' | Rating: '+b.r+'/5').join('\n\n'),false,exact.slice(0,3));return}if(/^(tell me more|more about it|who wrote it|what is it about)[?. ]*$/.test(q)&&last.length){const b=last[0];message(b.t+' by '+b.a+'\n'+b.d+'\nAge: '+b.age+' · Rating: '+b.r+'/5',false,[b]);return}
+let pool=books.slice();let constrained=false;const age=/\b(children|kids|child)\b/.test(q)?'Children':/\b(ya|young adult|teen|teens)\b/.test(q)?'YA':/\badults?\b/.test(q)?'Adult':null;if(age){pool=pool.filter(b=>b.ag===age);constrained=true}const genres=[...new Set(books.map(b=>b.g))].sort((a,b)=>b.length-a.length);let genre=genres.find(g=>nq.includes(norm(g)));if(!genre){const aliases=[[/sci fi|space adventure/,'Science Fiction'],[/mystery|thriller|detective/,'Mystery & Thriller'],[/scary|horror/,'Horror'],[/romantic|romance/,'Romance'],[/money|finance|investing/,'Business & Finance'],[/habits|self help/,'Self-Help'],[/coding|programming/,'Technology']];genre=aliases.find(([r])=>r.test(nq))?.[1]}if(genre){pool=pool.filter(b=>b.g===genre);constrained=true}else if(/non\s*fiction/.test(nq)){pool=pool.filter(b=>b.type==='nonfiction');constrained=true}else if(/\bfiction\b/.test(nq)){pool=pool.filter(b=>b.type==='fiction');constrained=true}
+const stop=new Set('a an the i me my want need please can you give show suggest recommend recommendation recommendations book books read reading for about some best good top rated highly what is are of to and in by something any'.split(' '));const words=nq.split(' ').filter(w=>w.length>2&&!stop.has(w));if(!constrained&&words.length){pool=pool.map(b=>({b,score:words.reduce((n,w)=>n+(norm(b.t+' '+b.a+' '+b.g).includes(w)?3:norm(b.d).includes(w)?1:0),0)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||b.b.r-a.b.r).map(x=>x.b)}else pool.sort((a,b)=>b.r-a.r);if(!pool.length){message('I could not find a matching book in this collection. Try a genre, author, title or age group.');return}if(!constrained&&!words.length&&!/book|read|recommend|suggest|best|top/.test(q)){message('I can answer questions about the books in this collection. Try asking for fantasy books or type Feedback: to leave a suggestion.');return}last=pool.slice(0,3);message('Here are '+last.length+' recommendations from our collection:',false,last)}
+launcher.onclick=()=>{if(dialog.open){dialog.close();return}dialog.show();launcher.setAttribute('aria-expanded','true');input.focus();if(!log.children.length)message('Hi! I can recommend books, answer questions about our collection, and save your suggestions locally. What would you like to read?')};el('libChatClose').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{launcher.setAttribute('aria-expanded','false');launcher.focus()});dialog.addEventListener('keydown',e=>{if(e.key==='Escape')dialog.close()});el('libChatForm').onsubmit=e=>{e.preventDefault();const text=input.value.trim();if(!text)return;message(text,true);input.value='';reply(text);input.focus()};})();
+</script>
+
+</body>
+</html>
